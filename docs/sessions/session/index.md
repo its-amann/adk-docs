@@ -314,6 +314,19 @@ the storage backend that best suits your needs:
     # session = await session_service.create_session(app_name=REASONING_ENGINE_APP_NAME, ...)
     ```
 
+    If you pass `agent_engine_id` to the constructor, `app_name` can be a
+    free-form name, but it does not create a namespace inside that engine.
+    Sessions and `user:` state are shared by engine and user ID. Use a separate
+    agent engine for each application that needs isolated data; separate service
+    instances pointing to the same engine still share that data.
+
+    The fix for [google/adk-python#8427](https://github.com/google/adk-python/issues/8427)
+    binds a service with a fixed `agent_engine_id` to the first `app_name` used
+    in a session operation. Subsequent operations with another name raise
+    `ValueError` before accessing the backend. This check is local to the service
+    instance, not a backend access-control boundary. Earlier versions silently
+    accept multiple app names, so use separate engines regardless of version.
+
 === "Go"
 
     ```go
